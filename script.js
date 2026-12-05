@@ -1,20 +1,15 @@
-/* script.js = منطق الموقع: رسم الأقسام، تصفية المشاريع، التبويبات، نافذة التكبير، الوضع الداكن، والتيرمنال. */
-/* ============ HELPERS ============ */
+
 const $ = (s) => document.querySelector(s),
   pills = (a) => a.map((x) => `<span class="pill">${x}</span>`).join("");
-/* localStorage قد يتعطل (وضع الخصوصية)، لذلك نغلف كل استخدام بـ try/catch */
 const store = {
   get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
   set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} },
 };
-/* صورة لا تُحمَّل (غير موجودة) تُحذف مع إطارها حتى لا يبقى مكان فارغ */
 document.addEventListener("error", (e) => {
   const t = e.target;
   if (t && t.tagName === "IMG") (t.closest(".thumb") || t).remove();
 }, true);
 
-/* ============ THEME (الوضع الداكن/الفاتح يُحفظ في localStorage) ============ */
-/* الاسترجاع المبكر يتم في <head> لمنع الوميض؛ هنا نضبط الزر والحالة. */
 const THEME_KEY = "portfolio-theme";
 const themeToggle = $("#theme-toggle"), themeIcon = $("#theme-icon"), themeLabel = $("#theme-label");
 const setTheme = (theme) => {
@@ -33,16 +28,13 @@ themeToggle.addEventListener("click", () => {
   store.set(THEME_KEY, next);
 });
 
-/* ============ LINKS ============ */
 const lk = (u, t, cls = "") =>
   u ? `<a class="lnk ${cls}" href="${u}" target="_blank" rel="noopener noreferrer">${t}</a>` : "";
 
-/* ============ EXPERIENCE ============ */
 $("#expg").innerHTML = D.exp
   .map((e) => `<article class="card"><h3>${e.t}</h3><div class="meta">${e.o}</div><div class="st">${e.d}</div><ul>${e.l.map((x) => `<li>${x}</li>`).join("")}</ul></article>`)
   .join("");
 
-/* ============ PROJECTS + FILTERS (البيانات في projects.js) ============ */
 const projCard = (p) =>
   `<article class="card"><h3 class="ltr">${p.t}</h3><div class="meta">${p.r}</div>${p.st ? `<div class="st">${p.st}</div>` : ""}<p>${p.d}</p>${pills(p.tags)}${p.link ? `<p>${lk(p.link, "GitHub", "ltr")}</p>` : ""}</article>`;
 let projFilter = "all";
@@ -62,7 +54,6 @@ $("#pf").addEventListener("click", (e) => {
 });
 renderProjects();
 
-/* ============ CARDS: النص أولًا ثم الصورة (قابلة للتكبير) ============ */
 const ims = (x) => x.imgs || [];
 const LIST = { comps: D.comps, certs: D.certs };
 const badges = (b) => (b && b.length ? `<div class="badges">${b.map((x) => `<span class="badge">★ ${x}</span>`).join("")}</div>` : "");
@@ -93,17 +84,14 @@ $("#bg").innerHTML = D.boots
     <p>${b.d}</p>${b.out ? `<p class="outl"><span>المخرج:</span> <bdi>${b.out}</bdi></p>` : ""}${lk(b.link, b.lt)}</article>`)
   .join("");
 
-/* ============ OUTREACH (بدون صور) ============ */
 $("#og").innerHTML = D.out
   .map((x) => `<article class="card"><h3 class="big">${x.t}</h3>${x.d ? `<div class="st">${x.d}</div>` : ""}${x.l.map((t) => `<p>${t}</p>`).join("")}${lk(x.post, "عرض المشاركة")}</article>`)
   .join("");
 
-/* ============ SKILLS ============ */
 $("#sg").innerHTML = D.skills
   .map((s) => `<article class="card sk${s.main ? " sk-main" : ""}${s.w2 ? " sk-w2" : ""}"><div class="sk-h"><span class="sk-ic" aria-hidden="true">${s.ic}</span><h3>${s.t}</h3></div><div class="tags">${pills(s.tags)}</div></article>`)
   .join("");
 
-/* ============ TABS: الشهادات / المعسكرات (بدون إعادة تحميل ولا قفز للأعلى) ============ */
 const tabs = [...document.querySelectorAll(".tab")];
 const showTab = (id, focus) => {
   tabs.forEach((t) => {
@@ -123,7 +111,6 @@ tabs.forEach((t, i) => {
 });
 showTab("certs");
 
-/* ============ MODAL: نص أولًا ثم الصور ============ */
 const md = $("#md"), mc = $("#mc");
 let last;
 document.addEventListener("click", (e) => {
@@ -143,13 +130,11 @@ $("#mx").onclick = closeM;
 md.onclick = (e) => { if (e.target === md) closeM(); };
 addEventListener("keydown", (e) => { if (e.key === "Escape" && !md.hidden) closeM(); });
 
-/* ============ REVEAL ============ */
 const io = new IntersectionObserver(
   (es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }),
   { threshold: 0.08 },
 );
 document.querySelectorAll(".rv").forEach((x) => io.observe(x));
-/* ============ TERMINAL (English, LTR, typewriter) ============ */
 const out = $("#out"),
   inp = $("#inp"),
   RM = matchMedia("(prefers-reduced-motion:reduce)").matches,
